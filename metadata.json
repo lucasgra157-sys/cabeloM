@@ -1,0 +1,6 @@
+{
+  "name": "Massinha TV — Cabelo Maluco Kids",
+  "description": "Estúdio estilo YouTube Kids para criar, interagir e gravar episódios animados de cabelo maluco de massinha com personagens, cenários e sistema de recompensas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

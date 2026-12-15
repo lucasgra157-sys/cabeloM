@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Baloo 2', 'Trebuchet MS', system-ui, sans-serif;
+    --font-body: 'Nunito', system-ui, sans-serif;
+  }
+
+  body {
+    font-family: var(--font-body);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+@keyframes float-up-fade {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(0.7) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -44px) scale(1.18) rotate(10deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -88px) scale(0.9) rotate(-8deg);
+  }
+}
+
+@keyframes sticker-bounce {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  40% {
+    transform: translateY(-6px) rotate(-4deg) scale(1.06);
+  }
+  70% {
+    transform: translateY(-2px) rotate(3deg) scale(1.03);
+  }
+}
+
+@keyframes confetti-fall {
+  0% {
+    opacity: 1;
+    transform: translateY(-12px) rotate(0deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(140px) rotate(340deg) scale(0.75);
+  }
+}
+
+.animate-float-star {
+  animation: float-up-fade 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-sticker-bounce {
+  animation: sticker-bounce 2.2s ease-in-out infinite;
+}
+
+.animate-confetti-fall {
+  animation: confetti-fall 1.3s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-star,
+  .animate-sticker-bounce,
+  .animate-confetti-fall {
+    animation: none !important;
+  }
+}
