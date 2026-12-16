@@ -1,4 +1,12 @@
-import { CHARACTERS, COLORS, HAIR_STYLES, RAINBOW, SHIRTS, SKINS } from '../data/catalog';
+import {
+  CHARACTERS,
+  COLORS,
+  HAIR_EFFECTS,
+  HAIR_STYLES,
+  RAINBOW,
+  SHIRTS,
+  SKINS,
+} from '../data/catalog';
 import { ClayStamp, EpisodeConfig, HairStyleId, SceneItem } from '../types/studio';
 
 export interface Strand {
@@ -6,6 +14,15 @@ export interface Strand {
   pts: [number, number][];
   w: number;
   col: string;
+  dashed?: boolean;
+  alpha?: number;
+}
+
+export interface StageModeOpts {
+  splitBeforeAfter?: number;
+  mysteryCurtain?: boolean;
+  mysteryClue?: string;
+  trophyBanner?: string;
 }
 
 export interface TimingInfo {
@@ -596,6 +613,505 @@ export function buildStrands(cfg: EpisodeConfig): Strand[] {
     out.push({ kind: 'ball', pts: [[0, -1.85]], w: 0.32, col: '#a46bff' });
     out.push({ kind: 'ball', pts: [[-0.65, -1.75]], w: 0.16, col: '#5ccf4a' });
     out.push({ kind: 'ball', pts: [[0.72, -1.72]], w: 0.15, col: '#ffd21f' });
+  } else if (cfg.style === 'spaghetti') {
+    const strandsCount = Math.max(8, Math.round(n * 0.75));
+    for (let i = 0; i < strandsCount; i++) {
+      const side = i % 2 === 0 ? -1 : 1;
+      const sx = lerp(-0.78, 0.78, i / Math.max(1, strandsCount - 1));
+      const sy = -Math.sqrt(Math.max(0.05, 1 - sx * sx * 0.85)) * 0.94;
+      const pts: [number, number][] = [];
+      for (let k = 0; k <= 14; k++) {
+        const u = k / 14;
+        const px = sx + side * u * 0.65 + Math.sin(u * Math.PI * 3.5 + i) * 0.14;
+        const py = sy - 0.12 * Math.sin(u * Math.PI) + u * 1.45;
+        pts.push([px, py]);
+      }
+      out.push({ pts, w: 0.12, col: '#fbbf24' });
+    }
+    // Molho de tomate no topo + almôndegas de massinha
+    out.push({
+      pts: [
+        [-0.65, -0.96],
+        [0, -1.24],
+        [0.65, -0.96],
+      ],
+      w: 0.22,
+      col: '#ef4444',
+    });
+    out.push({ kind: 'ball', pts: [[-0.36, -1.16]], w: 0.22, col: '#9a6236' });
+    out.push({ kind: 'ball', pts: [[0.34, -1.14]], w: 0.21, col: '#9a6236' });
+    out.push({ kind: 'ball', pts: [[0, -1.32]], w: 0.24, col: '#78350f' });
+  } else if (cfg.style === 'popcorn') {
+    // Baldinho listrado no topo
+    const stripes = [-0.55, -0.28, 0, 0.28, 0.55];
+    stripes.forEach((bx, idx) => {
+      out.push({
+        pts: [
+          [bx * 0.85, -0.82],
+          [bx, -1.25],
+        ],
+        w: 0.22,
+        col: idx % 2 === 0 ? '#ef4444' : '#ffffff',
+      });
+    });
+    const pops = Math.max(10, n);
+    for (let i = 0; i < pops; i++) {
+      const ang = lerp(-Math.PI * 0.9, -Math.PI * 0.1, r());
+      const dist = 1.28 + r() * 0.65;
+      out.push({
+        kind: 'ball',
+        pts: [[Math.cos(ang) * dist * 0.85, Math.sin(ang) * dist - 0.25]],
+        w: 0.2 + r() * 0.1,
+        col: i % 3 === 0 ? '#fef08a' : '#fffbeb',
+      });
+    }
+  } else if (cfg.style === 'cotton_candy') {
+    const baseCol = cfg.color < 0 ? '#ff6fae' : col(0);
+    const altCol = cfg.color < 0 ? '#7dd3fc' : shade(baseCol, 28);
+    // Palitinho embaixo
+    out.push({
+      pts: [
+        [0, -0.85],
+        [0, -1.35],
+      ],
+      w: 0.14,
+      col: '#fef3c7',
+    });
+    const cloudBalls: [number, number, number, string][] = [
+      [-0.68, -1.18, 0.44, baseCol],
+      [0.68, -1.18, 0.44, altCol],
+      [-0.45, -1.55, 0.46, altCol],
+      [0.45, -1.55, 0.46, baseCol],
+      [0, -1.78, 0.52, baseCol],
+      [0, -1.28, 0.48, altCol],
+    ];
+    cloudBalls.forEach(([bx, by, bw, bc]) => {
+      out.push({ kind: 'ball', pts: [[bx, by]], w: bw, col: bc });
+    });
+  } else if (cfg.style === 'christmas_tree') {
+    const tiers = [
+      { y: -0.95, halfW: 0.95, col: '#16a34a' },
+      { y: -1.32, halfW: 0.72, col: '#22c55e' },
+      { y: -1.68, halfW: 0.45, col: '#4ade80' },
+    ];
+    tiers.forEach((tier) => {
+      out.push({
+        pts: [
+          [-tier.halfW, tier.y],
+          [0, tier.y - 0.28],
+          [tier.halfW, tier.y],
+        ],
+        w: 0.26,
+        col: tier.col,
+      });
+    });
+    // Bolinhas de Natal + Estrela no topo
+    out.push({ kind: 'ball', pts: [[-0.52, -0.98]], w: 0.16, col: '#ef4444' });
+    out.push({ kind: 'ball', pts: [[0.48, -0.96]], w: 0.16, col: '#3aa7ff' });
+    out.push({ kind: 'ball', pts: [[-0.28, -1.38]], w: 0.15, col: '#ff6fae' });
+    out.push({ kind: 'ball', pts: [[0.32, -1.36]], w: 0.15, col: '#ffd21f' });
+    out.push({ kind: 'ball', pts: [[0, -2.02]], w: 0.24, col: '#ffd21f' });
+  } else if (cfg.style === 'bird_nest') {
+    // Gravetos entrelaçados formando o ninho
+    for (let i = 0; i < 6; i++) {
+      const yOff = -0.92 - i * 0.06;
+      out.push({
+        pts: [
+          [-0.95 + i * 0.05, yOff],
+          [0, yOff + 0.18],
+          [0.95 - i * 0.05, yOff],
+        ],
+        w: 0.14,
+        col: i % 2 === 0 ? '#9a6236' : '#b45309',
+      });
+    }
+    // Ovinho e Passarinho no ninho
+    out.push({ kind: 'ball', pts: [[-0.45, -1.24]], w: 0.16, col: '#bae6fd' });
+    out.push({ kind: 'ball', pts: [[0.45, -1.24]], w: 0.16, col: '#fef08a' });
+    out.push({ kind: 'ball', pts: [[0, -1.36]], w: 0.28, col: '#38bdf8' });
+    out.push({ kind: 'ball', pts: [[0.22, -1.42]], w: 0.11, col: '#ff8a1f' });
+  } else if (cfg.style === 'volcano') {
+    // Base do vulcão marrom
+    for (const s of [-1, 1]) {
+      out.push({
+        pts: [
+          [s * 0.92, -0.82],
+          [s * 0.62, -1.25],
+          [s * 0.36, -1.65],
+        ],
+        w: 0.34,
+        col: '#78350f',
+      });
+    }
+    out.push({
+      pts: [
+        [-0.4, -1.58],
+        [0, -1.55],
+        [0.4, -1.58],
+      ],
+      w: 0.24,
+      col: '#ff4a4a',
+    });
+    // Lava subindo em jatos e bolinhas
+    const jets = [-0.55, -0.2, 0.2, 0.55];
+    jets.forEach((jx, idx) => {
+      out.push({
+        pts: [
+          [jx * 0.35, -1.62],
+          [jx * 0.85, -1.96],
+          [jx * 1.15, -1.75],
+        ],
+        w: 0.14,
+        col: idx % 2 === 0 ? '#ff8a1f' : '#ffd21f',
+      });
+      out.push({
+        kind: 'ball',
+        pts: [[jx * 1.25, -1.95 - (idx % 2) * 0.2]],
+        w: 0.16,
+        col: '#ff4a4a',
+      });
+    });
+  } else if (cfg.style === 'jelly') {
+    const jCol = cfg.color < 0 ? '#ff4a6e' : col(0);
+    const jTop = cfg.color < 0 ? '#ffd21f' : shade(jCol, 45);
+    out.push({
+      pts: [
+        [-0.86, -0.88],
+        [-0.78, -1.35],
+        [0, -1.48],
+        [0.78, -1.35],
+        [0.86, -0.88],
+      ],
+      w: 0.34,
+      col: jCol,
+    });
+    out.push({
+      pts: [
+        [-0.58, -1.38],
+        [0, -1.72],
+        [0.58, -1.38],
+      ],
+      w: 0.28,
+      col: jTop,
+    });
+    out.push({ kind: 'ball', pts: [[0, -1.86]], w: 0.2, col: '#ff4a4a' });
+  } else if (cfg.style === 'cupcake') {
+    // Forminha de baixo
+    for (let i = -2; i <= 2; i++) {
+      out.push({
+        pts: [
+          [i * 0.26, -0.86],
+          [i * 0.3, -1.16],
+        ],
+        w: 0.22,
+        col: i % 2 === 0 ? '#f472b6' : '#fbcfe8',
+      });
+    }
+    // Glacê em espiral
+    const frost = col(0);
+    out.push({
+      pts: [
+        [-0.84, -1.2],
+        [0, -1.32],
+        [0.84, -1.2],
+      ],
+      w: 0.28,
+      col: frost,
+    });
+    out.push({
+      pts: [
+        [-0.58, -1.48],
+        [0, -1.6],
+        [0.58, -1.48],
+      ],
+      w: 0.26,
+      col: shade(frost, 25),
+    });
+    out.push({ kind: 'ball', pts: [[-0.45, -1.28]], w: 0.11, col: '#ffd21f' });
+    out.push({ kind: 'ball', pts: [[0.42, -1.3]], w: 0.11, col: '#3aa7ff' });
+    out.push({ kind: 'ball', pts: [[0, -1.82]], w: 0.22, col: '#ff3b5c' });
+  } else if (cfg.style === 'invisible') {
+    const countInv = Math.max(7, Math.round(n * 0.65));
+    for (let i = 0; i < countInv; i++) {
+      const st = fan(i, countInv, 1.0, 1.55, i % 2 === 0);
+      st.dashed = true;
+      st.alpha = 0.72;
+      st.col = '#bae6fd';
+      out.push(st);
+    }
+    out.push({ kind: 'ball', pts: [[-0.75, -1.65]], w: 0.14, col: '#fde047', alpha: 0.85 });
+    out.push({ kind: 'ball', pts: [[0.75, -1.65]], w: 0.14, col: '#67e8f9', alpha: 0.85 });
+  } else if (cfg.style === 'watermelon') {
+    // Casca verde, borda branca e polpa vermelha
+    out.push({
+      pts: [
+        [-0.95, -0.92],
+        [0, -1.82],
+        [0.95, -0.92],
+      ],
+      w: 0.26,
+      col: '#22c55e',
+    });
+    out.push({
+      pts: [
+        [-0.76, -0.95],
+        [0, -1.64],
+        [0.76, -0.95],
+      ],
+      w: 0.22,
+      col: '#f8fafc',
+    });
+    out.push({
+      pts: [
+        [-0.6, -0.98],
+        [0, -1.48],
+        [0.6, -0.98],
+      ],
+      w: 0.34,
+      col: '#ef4444',
+    });
+    // Sementinhas pretas
+    [
+      [-0.3, -1.16],
+      [0, -1.32],
+      [0.3, -1.16],
+      [-0.14, -1.06],
+      [0.16, -1.06],
+    ].forEach(([sx, sy]) => {
+      out.push({ kind: 'ball', pts: [[sx, sy]], w: 0.08, col: '#1e293b' });
+    });
+  } else if (cfg.style === 'cloud_rain') {
+    const cloud: [number, number, number][] = [
+      [-0.68, -1.16, 0.38],
+      [0.68, -1.16, 0.38],
+      [-0.36, -1.46, 0.42],
+      [0.36, -1.46, 0.42],
+      [0, -1.56, 0.46],
+    ];
+    cloud.forEach(([cx, cy, cw]) =>
+      out.push({ kind: 'ball', pts: [[cx, cy]], w: cw, col: '#f8fafc' })
+    );
+    [-0.95, -0.68, 0.68, 0.95].forEach((rx, idx) => {
+      out.push({
+        pts: [
+          [rx, -0.78],
+          [rx, -0.45 - (idx % 2) * 0.2],
+        ],
+        w: 0.12,
+        col: '#38bdf8',
+      });
+      out.push({ kind: 'ball', pts: [[rx, -0.25]], w: 0.11, col: '#3aa7ff' });
+    });
+  } else if (cfg.style === 'mushroom') {
+    // Cabinho creme + chapéu colorido com bolinhas brancas
+    out.push({
+      pts: [
+        [0, -0.82],
+        [0, -1.24],
+      ],
+      w: 0.48,
+      col: '#fef3c7',
+    });
+    const capCol = cfg.color < 0 ? '#ef4444' : col(0);
+    out.push({
+      pts: [
+        [-1.08, -1.12],
+        [-0.55, -1.68],
+        [0, -1.82],
+        [0.55, -1.68],
+        [1.08, -1.12],
+      ],
+      w: 0.42,
+      col: capCol,
+    });
+    out.push({ kind: 'ball', pts: [[-0.56, -1.38]], w: 0.18, col: '#ffffff' });
+    out.push({ kind: 'ball', pts: [[0.56, -1.36]], w: 0.17, col: '#ffffff' });
+    out.push({ kind: 'ball', pts: [[0, -1.68]], w: 0.2, col: '#ffffff' });
+  } else if (cfg.style === 'pizza') {
+    // Borda dourada + queijo derretido + pepperoni
+    out.push({
+      pts: [
+        [-1.0, -0.92],
+        [-0.45, -1.42],
+        [0, -1.58],
+        [0.45, -1.42],
+        [1.0, -0.92],
+      ],
+      w: 0.34,
+      col: '#f59e0b',
+    });
+    out.push({
+      pts: [
+        [-0.78, -0.96],
+        [0, -1.42],
+        [0.78, -0.96],
+      ],
+      w: 0.3,
+      col: '#fde047',
+    });
+    [
+      [-0.45, -1.08],
+      [0, -1.24],
+      [0.45, -1.08],
+    ].forEach(([px, py]) =>
+      out.push({ kind: 'ball', pts: [[px, py]], w: 0.16, col: '#ef4444' })
+    );
+    out.push({ kind: 'ball', pts: [[-0.22, -1.02]], w: 0.09, col: '#22c55e' });
+    out.push({ kind: 'ball', pts: [[0.24, -1.02]], w: 0.09, col: '#22c55e' });
+  } else if (cfg.style === 'rocket_clay') {
+    // Chamas na base
+    out.push({
+      pts: [
+        [-0.24, -0.92],
+        [-0.36, -0.68],
+      ],
+      w: 0.16,
+      col: '#ff8a1f',
+    });
+    out.push({
+      pts: [
+        [0.24, -0.92],
+        [0.36, -0.68],
+      ],
+      w: 0.16,
+      col: '#ff8a1f',
+    });
+    out.push({
+      pts: [
+        [0, -0.96],
+        [0, -1.85],
+      ],
+      w: 0.44,
+      col: '#f8fafc',
+    });
+    out.push({
+      pts: [
+        [-0.22, -1.78],
+        [0, -2.14],
+        [0.22, -1.78],
+      ],
+      w: 0.24,
+      col: '#ef4444',
+    });
+    out.push({ kind: 'ball', pts: [[0, -1.48]], w: 0.18, col: '#38bdf8' });
+  } else if (cfg.style === 'sunflower') {
+    const petals = 10;
+    for (let i = 0; i < petals; i++) {
+      const a = lerp(-Math.PI * 0.96, -Math.PI * 0.04, i / (petals - 1));
+      out.push({
+        pts: [
+          [Math.cos(a) * 0.96, Math.sin(a) * 0.96 - 0.35],
+          [Math.cos(a) * 1.68, Math.sin(a) * 1.68 - 0.35],
+        ],
+        w: 0.24,
+        col: i % 2 === 0 ? '#ffd21f' : '#facc15',
+      });
+    }
+    out.push({ kind: 'ball', pts: [[0, -1.32]], w: 0.42, col: '#78350f' });
+    out.push({ kind: 'ball', pts: [[-0.14, -1.36]], w: 0.08, col: '#fbbf24' });
+    out.push({ kind: 'ball', pts: [[0.14, -1.28]], w: 0.08, col: '#fbbf24' });
+  } else if (cfg.style === 'music_notes') {
+    const notePositions: [number, number, number][] = [
+      [-0.78, -1.26, 0],
+      [-0.26, -1.56, 2],
+      [0.32, -1.62, 4],
+      [0.82, -1.3, 5],
+    ];
+    notePositions.forEach(([nx, ny, cIdx]) => {
+      const nc = col(cIdx);
+      out.push({ kind: 'ball', pts: [[nx, ny]], w: 0.2, col: nc });
+      out.push({
+        pts: [
+          [nx + 0.12, ny],
+          [nx + 0.12, ny - 0.52],
+          [nx + 0.34, ny - 0.38],
+        ],
+        w: 0.11,
+        col: nc,
+      });
+    });
+  } else if (cfg.style === 'balloon_bunch') {
+    const balloons: [number, number, string][] = [
+      [-0.82, -1.62, '#ff4a6e'],
+      [-0.34, -1.96, '#ffd21f'],
+      [0.32, -1.98, '#3aa7ff'],
+      [0.82, -1.64, '#5ccf4a'],
+      [0, -1.65, '#a46bff'],
+    ];
+    balloons.forEach(([bx, by, bc]) => {
+      out.push({
+        pts: [
+          [bx * 0.35, -0.92],
+          [bx, by + 0.22],
+        ],
+        w: 0.07,
+        col: '#e2e8f0',
+      });
+      out.push({ kind: 'ball', pts: [[bx, by]], w: 0.32, col: bc });
+    });
+  } else if (cfg.style === 'honeycomb') {
+    const cells: [number, number][] = [
+      [-0.45, -1.16],
+      [0, -1.16],
+      [0.45, -1.16],
+      [-0.24, -1.48],
+      [0.24, -1.48],
+      [0, -1.78],
+    ];
+    cells.forEach(([hx, hy], idx) => {
+      out.push({
+        kind: 'ball',
+        pts: [[hx, hy]],
+        w: 0.25,
+        col: idx % 2 === 0 ? '#ffd21f' : '#f59e0b',
+      });
+    });
+    // Abelhinha no topo
+    out.push({ kind: 'ball', pts: [[0.72, -1.68]], w: 0.2, col: '#ffd21f' });
+    out.push({ kind: 'ball', pts: [[0.86, -1.68]], w: 0.13, col: '#1e293b' });
+    out.push({ kind: 'ball', pts: [[0.72, -1.88]], w: 0.11, col: '#e0f2fe' });
+  } else if (cfg.style === 'lego_blocks') {
+    const blocks: [number, number, number, string][] = [
+      [-0.65, -1.04, 0.34, '#ef4444'],
+      [0.65, -1.04, 0.34, '#3aa7ff'],
+      [0, -1.18, 0.34, '#ffd21f'],
+      [-0.34, -1.52, 0.32, '#5ccf4a'],
+      [0.34, -1.52, 0.32, '#a46bff'],
+      [0, -1.84, 0.32, '#ff8a1f'],
+    ];
+    blocks.forEach(([bx, by, bw, bc]) => {
+      out.push({
+        pts: [
+          [bx - bw, by],
+          [bx + bw, by],
+        ],
+        w: 0.28,
+        col: bc,
+      });
+      out.push({ kind: 'ball', pts: [[bx - bw * 0.45, by - 0.14]], w: 0.1, col: bc });
+      out.push({ kind: 'ball', pts: [[bx + bw * 0.45, by - 0.14]], w: 0.1, col: bc });
+    });
+  } else if (cfg.style === 'snail_shell') {
+    const shellPts: [number, number][] = [];
+    for (let k = 0; k <= 36; k++) {
+      const u = k / 36;
+      const ang = u * Math.PI * 4.2;
+      const rad = 0.08 + u * 0.62;
+      shellPts.push([Math.cos(ang) * rad, -1.42 + Math.sin(ang) * rad]);
+    }
+    out.push({ pts: shellPts, w: 0.2, col: col(0) });
+    // Anteninhas fofas
+    for (const s of [-1, 1]) {
+      out.push({
+        pts: [
+          [s * 0.56, -0.84],
+          [s * 0.85, -1.32],
+        ],
+        w: 0.1,
+        col: col(2),
+      });
+      out.push({ kind: 'ball', pts: [[s * 0.85, -1.36]], w: 0.14, col: '#fef08a' });
+    }
   }
 
   return out;
@@ -608,18 +1124,45 @@ export function strokeStrand(
   p: number,
   R: number,
   ox: number,
-  oy: number
+  oy: number,
+  opts?: {
+    colorOverride?: string;
+    radialScale?: number;
+    wobbleX?: number;
+    wobbleY?: number;
+    glowColor?: string;
+  }
 ) {
-  const P = st.pts.map((q) => [ox + q[0] * R, oy + q[1] * R]);
+  const rScale = opts?.radialScale ?? 1;
+  const wx = opts?.wobbleX ?? 0;
+  const wy = opts?.wobbleY ?? 0;
+  const P = st.pts.map((q) => [
+    ox + (q[0] * rScale + wx) * R,
+    oy + (q[1] * rScale + wy) * R,
+  ]);
+  const fillCol = opts?.colorOverride || st.col;
+
+  c.save();
+  if (st.alpha !== undefined) {
+    c.globalAlpha = st.alpha;
+  }
+  if (opts?.glowColor) {
+    c.shadowColor = opts.glowColor;
+    c.shadowBlur = R * 0.22;
+  }
+
   if (st.kind === 'ball') {
     const rr = st.w * R * backOut(p);
-    if (rr <= 0.5) return;
+    if (rr <= 0.5) {
+      c.restore();
+      return;
+    }
     const [x, y] = P[0];
     c.fillStyle = 'rgba(60,30,0,.28)';
     c.beginPath();
     c.arc(x + R * 0.05, y + R * 0.07, rr, 0, Math.PI * 2);
     c.fill();
-    c.fillStyle = st.col;
+    c.fillStyle = fillCol;
     c.beginPath();
     c.arc(x, y, rr, 0, Math.PI * 2);
     c.fill();
@@ -627,6 +1170,7 @@ export function strokeStrand(
     c.beginPath();
     c.ellipse(x - rr * 0.3, y - rr * 0.35, rr * 0.35, rr * 0.22, -0.6, 0, Math.PI * 2);
     c.fill();
+    c.restore();
     return;
   }
 
@@ -649,7 +1193,10 @@ export function strokeStrand(
       break;
     }
   }
-  if (pts.length < 2) return;
+  if (pts.length < 2) {
+    c.restore();
+    return;
+  }
 
   const path = (dx: number, dy: number) => {
     c.beginPath();
@@ -666,15 +1213,19 @@ export function strokeStrand(
   const w = st.w * R;
   c.lineCap = 'round';
   c.lineJoin = 'round';
+  if (st.dashed) {
+    c.setLineDash([R * 0.14, R * 0.11]);
+  }
   c.strokeStyle = 'rgba(60,30,0,.28)';
   c.lineWidth = w;
   path(R * 0.05, R * 0.07);
-  c.strokeStyle = st.col;
+  c.strokeStyle = fillCol;
   c.lineWidth = w;
   path(0, 0);
   c.strokeStyle = 'rgba(255,255,255,.38)';
   c.lineWidth = w * 0.3;
   path(-w * 0.18, -w * 0.22);
+  c.restore();
 }
 
 /* ---------- 8 personagens + acessórios ---------- */
@@ -866,6 +1417,31 @@ export function drawCharacterFace(
       c.fill();
       c.stroke();
     });
+  } else if (cfg.character === 'capybara') {
+    // Laranjinha do Brasil na camiseta
+    c.fillStyle = '#ff8a1f';
+    c.beginPath();
+    c.arc(x, y + R * 1.48, R * 0.2, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+    c.fillStyle = '#22c55e';
+    c.beginPath();
+    c.ellipse(x + R * 0.1, y + R * 1.24, R * 0.14, R * 0.06, -0.4, 0, Math.PI * 2);
+    c.fill();
+  } else if (cfg.character === 'toucan') {
+    // Peito amarelinho clássico do tucano
+    c.fillStyle = '#ffd21f';
+    c.beginPath();
+    c.ellipse(x, y + R * 1.38, R * 0.56, R * 0.42, 0, 0, Math.PI);
+    c.fill();
+    c.stroke();
+  } else if (cfg.character === 'macaw' || cfg.character === 'boto') {
+    // Faixinha tropical da turma brasileira
+    c.fillStyle = cfg.character === 'macaw' ? '#ffd21f' : '#26d0ce';
+    c.beginPath();
+    c.ellipse(x, y + R * 1.28, R * 0.52, R * 0.18, 0, 0, Math.PI);
+    c.fill();
+    c.stroke();
   }
 
   // Pescoço
@@ -969,6 +1545,57 @@ export function drawCharacterFace(
       c.fill();
       c.stroke();
     }
+  } else if (cfg.character === 'capybara') {
+    for (const s of [-1, 1]) {
+      c.fillStyle = skin;
+      c.strokeStyle = ink;
+      c.lineWidth = lw;
+      c.beginPath();
+      c.ellipse(x + s * R * 0.78, y - R * 0.68, R * 0.22, R * 0.28, s * 0.35, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+      c.fillStyle = '#78350f';
+      c.beginPath();
+      c.ellipse(x + s * R * 0.78, y - R * 0.68, R * 0.1, R * 0.14, s * 0.35, 0, Math.PI * 2);
+      c.fill();
+    }
+  } else if (cfg.character === 'macaw') {
+    // Peninhas laterais amarelas e vermelhas da arara
+    for (const s of [-1, 1]) {
+      c.fillStyle = '#ffd21f';
+      c.strokeStyle = ink;
+      c.lineWidth = lw;
+      c.beginPath();
+      c.ellipse(x + s * R * 1.0, y - R * 0.14, R * 0.26, R * 0.16, s * -0.3, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+      c.fillStyle = '#ef4444';
+      c.beginPath();
+      c.ellipse(x + s * R * 1.02, y + R * 0.12, R * 0.24, R * 0.14, s * 0.2, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+    }
+  } else if (cfg.character === 'boto') {
+    // Nadadeiras simpáticas nas laterais
+    for (const s of [-1, 1]) {
+      c.fillStyle = skin;
+      c.strokeStyle = ink;
+      c.lineWidth = lw;
+      c.beginPath();
+      c.ellipse(x + s * R * 1.06, y + R * 0.24, R * 0.26, R * 0.16, s * 0.55, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+    }
+  } else if (cfg.character === 'toucan') {
+    for (const s of [-1, 1]) {
+      c.fillStyle = '#1e293b';
+      c.strokeStyle = ink;
+      c.lineWidth = lw;
+      c.beginPath();
+      c.ellipse(x + s * R * 0.96, y + R * 0.08, R * 0.18, R * 0.24, s * 0.25, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+    }
   } else {
     for (const s of [-1, 1]) {
       c.fillStyle = skin;
@@ -1063,7 +1690,7 @@ export function drawCharacterFace(
     c.stroke();
   }
 
-  // Bochechas brancas da Raposa Luli / focinho do Urso Mel
+  // Bochechas brancas da Raposa / focinho do Urso / máscaras brasileiras
   if (cfg.character === 'fox') {
     c.fillStyle = '#fff7ed';
     for (const s of [-1, 1]) {
@@ -1075,6 +1702,41 @@ export function drawCharacterFace(
     c.fillStyle = '#fef3c7';
     c.beginPath();
     c.ellipse(x, y + R * 0.48, R * 0.42, R * 0.32, 0, 0, Math.PI * 2);
+    c.fill();
+  } else if (cfg.character === 'capybara') {
+    // Focinho largo e tranquilo típico da capivara
+    c.fillStyle = '#92400e';
+    c.strokeStyle = ink;
+    c.lineWidth = lw * 0.75;
+    c.beginPath();
+    c.ellipse(x, y + R * 0.36, R * 0.46, R * 0.3, 0, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+  } else if (cfg.character === 'macaw') {
+    // Máscara branca de arara ao redor dos olhos
+    c.fillStyle = '#f8fafc';
+    for (const s of [-1, 1]) {
+      c.beginPath();
+      c.ellipse(x + s * R * 0.42, y + R * 0.04, R * 0.34, R * 0.3, s * -0.15, 0, Math.PI * 2);
+      c.fill();
+    }
+  } else if (cfg.character === 'toucan') {
+    // Círculo azul ao redor dos olhos + papinho amarelo
+    c.fillStyle = '#fde047';
+    c.beginPath();
+    c.ellipse(x, y + R * 0.62, R * 0.68, R * 0.34, 0, 0, Math.PI);
+    c.fill();
+    c.fillStyle = '#38bdf8';
+    for (const s of [-1, 1]) {
+      c.beginPath();
+      c.arc(x + s * R * 0.42, y + R * 0.02, R * 0.28, 0, Math.PI * 2);
+      c.fill();
+    }
+  } else if (cfg.character === 'boto') {
+    // Bico fofo arredondado e brilho rosado do boto
+    c.fillStyle = '#fbcfe8';
+    c.beginPath();
+    c.ellipse(x, y + R * 0.32, R * 0.34, R * 0.22, 0, 0, Math.PI * 2);
     c.fill();
   }
 
@@ -1275,19 +1937,60 @@ export function drawCharacterFace(
     c.restore();
   }
 
-  // Nariz
-  c.fillStyle =
-    cfg.character === 'neko'
-      ? '#ff6fae'
-      : cfg.character === 'fox' || cfg.character === 'bear'
-      ? '#1e293b'
-      : '#e9967a';
-  c.lineWidth = lw * 0.7;
-  c.strokeStyle = ink;
-  c.beginPath();
-  c.arc(x, y + R * 0.34, cfg.character === 'bear' ? R * 0.11 : R * 0.085, 0, Math.PI * 2);
-  c.fill();
-  c.stroke();
+  // Nariz / Bico Brasileiro
+  if (cfg.character === 'toucan') {
+    // Bicão laranja vibrante com ponta preta
+    c.save();
+    c.fillStyle = '#ff8a1f';
+    c.strokeStyle = ink;
+    c.lineWidth = lw * 0.85;
+    c.beginPath();
+    c.moveTo(x - R * 0.18, y + R * 0.14);
+    c.quadraticCurveTo(x + R * 0.42, y + R * 0.05, x + R * 0.52, y + R * 0.38);
+    c.quadraticCurveTo(x + R * 0.1, y + R * 0.5, x - R * 0.18, y + R * 0.42);
+    c.closePath();
+    c.fill();
+    c.stroke();
+    c.fillStyle = '#1e293b';
+    c.beginPath();
+    c.arc(x + R * 0.46, y + R * 0.34, R * 0.09, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+  } else if (cfg.character === 'macaw') {
+    // Bico curvo da arara
+    c.save();
+    c.fillStyle = '#ffd21f';
+    c.strokeStyle = ink;
+    c.lineWidth = lw * 0.8;
+    c.beginPath();
+    c.moveTo(x - R * 0.18, y + R * 0.2);
+    c.quadraticCurveTo(x, y + R * 0.08, x + R * 0.18, y + R * 0.2);
+    c.quadraticCurveTo(x + R * 0.14, y + R * 0.48, x, y + R * 0.52);
+    c.quadraticCurveTo(x - R * 0.14, y + R * 0.48, x - R * 0.18, y + R * 0.2);
+    c.fill();
+    c.stroke();
+    c.restore();
+  } else if (cfg.character === 'capybara') {
+    c.fillStyle = '#451a03';
+    for (const s of [-1, 1]) {
+      c.beginPath();
+      c.arc(x + s * R * 0.14, y + R * 0.28, R * 0.055, 0, Math.PI * 2);
+      c.fill();
+    }
+  } else {
+    c.fillStyle =
+      cfg.character === 'neko' || cfg.character === 'boto'
+        ? '#ff6fae'
+        : cfg.character === 'fox' || cfg.character === 'bear'
+        ? '#1e293b'
+        : '#e9967a';
+    c.lineWidth = lw * 0.7;
+    c.strokeStyle = ink;
+    c.beginPath();
+    c.arc(x, y + R * 0.34, cfg.character === 'bear' ? R * 0.11 : R * 0.085, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+  }
 
   // Boca
   c.lineWidth = lw;
@@ -1457,6 +2160,112 @@ function star(
   c.restore();
 }
 
+function drawHairEffectOverlay(
+  c: CanvasRenderingContext2D,
+  cfg: EpisodeConfig,
+  cw: number,
+  R: number,
+  hx: number,
+  hy: number,
+  t: number
+) {
+  const eff = cfg.effect || 'none';
+  if (eff === 'none') return;
+
+  c.save();
+  if (eff === 'glitter') {
+    for (let i = 0; i < 16; i++) {
+      const ang = -Math.PI * 0.95 + (i / 15) * Math.PI * 0.9 + Math.sin(t * 2 + i) * 0.12;
+      const rad = R * (1.2 + (i % 4) * 0.25);
+      const sx = hx + Math.cos(ang) * rad;
+      const sy = hy + Math.sin(ang) * rad;
+      const twinkle = 0.4 + 0.6 * Math.abs(Math.sin(t * 6 + i * 1.4));
+      c.fillStyle = i % 2 === 0 ? '#ffffff' : '#fef08a';
+      c.globalAlpha = twinkle;
+      const sz = R * (0.08 + 0.08 * twinkle);
+      c.beginPath();
+      c.moveTo(sx, sy - sz);
+      c.lineTo(sx + sz * 0.3, sy - sz * 0.3);
+      c.lineTo(sx + sz, sy);
+      c.lineTo(sx + sz * 0.3, sy + sz * 0.3);
+      c.lineTo(sx, sy + sz);
+      c.lineTo(sx - sz * 0.3, sy + sz * 0.3);
+      c.lineTo(sx - sz, sy);
+      c.lineTo(sx - sz * 0.3, sy - sz * 0.3);
+      c.closePath();
+      c.fill();
+    }
+  } else if (eff === 'water_shrink') {
+    // Gotinhas de água caindo sobre o cabelo
+    for (let i = 0; i < 10; i++) {
+      const dx = hx + ((i - 4.5) * R * 0.36);
+      const dropY = hy - R * 2.2 + ((t * 140 + i * 47) % (R * 2.4));
+      c.fillStyle = '#38bdf8';
+      c.globalAlpha = 0.85;
+      c.beginPath();
+      c.moveTo(dx, dropY - R * 0.14);
+      c.quadraticCurveTo(dx + R * 0.11, dropY + R * 0.04, dx, dropY + R * 0.14);
+      c.quadraticCurveTo(dx - R * 0.11, dropY + R * 0.04, dx, dropY - R * 0.14);
+      c.fill();
+    }
+  } else if (eff === 'confetti_rain') {
+    for (let i = 0; i < 18; i++) {
+      const cx = -cw * 0.42 + ((i * 73 + Math.sin(t * 2 + i) * 18) % (cw * 0.84));
+      const cy = -cw * 0.5 + ((t * 110 + i * 59) % cw);
+      c.save();
+      c.translate(cx, cy);
+      c.rotate(t * 4 + i);
+      c.fillStyle = RAINBOW[i % RAINBOW.length];
+      c.fillRect(-R * 0.09, -R * 0.045, R * 0.18, R * 0.09);
+      c.restore();
+    }
+  } else if (eff === 'bubbles_effect') {
+    for (let i = 0; i < 11; i++) {
+      const bx = hx + Math.sin(t * 1.6 + i * 1.9) * R * 1.45;
+      const by = hy + R * 0.8 - ((t * 85 + i * 65) % (R * 2.8));
+      const br = R * (0.1 + (i % 3) * 0.05);
+      c.strokeStyle = 'rgba(255,255,255,0.85)';
+      c.fillStyle = 'rgba(125,211,252,0.28)';
+      c.lineWidth = R * 0.025;
+      c.beginPath();
+      c.arc(bx, by, br, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+    }
+  } else if (eff === 'hearts_float') {
+    for (let i = 0; i < 9; i++) {
+      const px = hx + Math.sin(t * 2 + i * 1.5) * R * 1.35;
+      const py = hy + R * 0.6 - ((t * 80 + i * 70) % (R * 2.7));
+      const hs = R * 0.13;
+      c.fillStyle = i % 2 === 0 ? '#ec4899' : '#ff4a6e';
+      c.beginPath();
+      c.moveTo(px, py + hs * 0.4);
+      c.bezierCurveTo(px - hs, py - hs * 0.4, px - hs * 0.5, py - hs * 1.1, px, py - hs * 0.5);
+      c.bezierCurveTo(px + hs * 0.5, py - hs * 1.1, px + hs, py - hs * 0.4, px, py + hs * 0.4);
+      c.fill();
+    }
+  } else if (eff === 'snow_sparkle') {
+    for (let i = 0; i < 10; i++) {
+      const ang = t * 1.4 + (i * Math.PI * 2) / 10;
+      const rad = R * (1.35 + 0.2 * Math.sin(t * 3 + i));
+      star(c, hx + Math.cos(ang) * rad, hy - R * 0.35 + Math.sin(ang) * rad * 0.85, R * 0.11, t * 2 + i, RAINBOW[i % RAINBOW.length]);
+    }
+  } else if (eff === 'wind_blow') {
+    c.strokeStyle = 'rgba(148, 226, 255, 0.7)';
+    c.lineWidth = R * 0.04;
+    c.lineCap = 'round';
+    for (let i = 0; i < 4; i++) {
+      const wy = hy - R * (1.4 - i * 0.45);
+      const wx = -cw * 0.42 + ((t * 260 + i * 90) % (cw * 0.65));
+      c.beginPath();
+      c.moveTo(wx, wy);
+      c.quadraticCurveTo(wx + R * 0.5, wy - R * 0.12, wx + R * 0.9, wy);
+      c.stroke();
+    }
+  }
+  c.restore();
+}
+
 export function drawCard(
   c: CanvasRenderingContext2D,
   cfg: EpisodeConfig,
@@ -1468,12 +2277,14 @@ export function drawCard(
   tEnd: number,
   hand: boolean,
   isTickled = false,
-  stamps: ClayStamp[] = []
+  stamps: ClayStamp[] = [],
+  hideHair = false
 ) {
   const ch = cw * 1.12;
   const R = cw * 0.21;
   const hx = 0;
   const hy = ch * 0.14;
+  const eff = cfg.effect || 'none';
 
   // Sombra da plaquinha
   c.fillStyle = 'rgba(20,25,40,.28)';
@@ -1482,29 +2293,78 @@ export function drawCard(
   c.fill();
 
   // Moldura azul/colorida da plaquinha
-  c.fillStyle = '#2fa6c9';
+  c.fillStyle = eff === 'glow_dark' ? '#0f172a' : '#2fa6c9';
   c.beginPath();
   c.roundRect(-cw / 2, -ch / 2, cw, ch, cw * 0.04);
   c.fill();
 
-  c.fillStyle = '#fbfcfd';
+  c.fillStyle = eff === 'glow_dark' ? '#1e1b4b' : '#fbfcfd';
   c.beginPath();
   c.roundRect(-cw / 2 + cw * 0.03, -ch / 2 + cw * 0.03, cw * 0.94, ch - cw * 0.06, cw * 0.025);
   c.fill();
 
+  // Aura arco-íris atrás do personagem
+  if (!hideHair && eff === 'rainbow_aura') {
+    c.save();
+    RAINBOW.forEach((rc, idx) => {
+      c.strokeStyle = rc;
+      c.globalAlpha = 0.28;
+      c.lineWidth = R * 0.14;
+      c.beginPath();
+      c.arc(hx, hy - R * 0.25, R * (1.75 - idx * 0.11 + 0.05 * Math.sin(t * 4)), Math.PI, 0);
+      c.stroke();
+    });
+    c.restore();
+  }
+
   let look = { x: hx + R * 3, y: hy + R * 2 };
   let hp: { x: number; y: number; g: number } | null = null;
-  if (hand) {
+  if (hand && !hideHair) {
     hp = handPos(t, strands, T0, d);
     look = { x: hx + hp.x * R, y: hy + hp.y * R };
   }
 
   drawCharacterFace(c, cfg, hx, hy, R, look, (hand && t >= tEnd) || isTickled, isTickled);
 
-  strands.forEach((st, i) => {
-    const p = hand ? (t - T0 - i * d - 0.2 * d) / (0.6 * d) : 1;
-    if (p > 0) strokeStrand(c, st, clamp(p), R, hx, hy);
-  });
+  if (!hideHair) {
+    const glowPalette = ['#22d3ee', '#a3e635', '#f472b6', '#facc15'];
+    strands.forEach((st, i) => {
+      const p = hand ? (t - T0 - i * d - 0.2 * d) / (0.6 * d) : 1;
+      if (p > 0) {
+        let colorOverride: string | undefined;
+        let radialScale = 1;
+        let wobbleX = 0;
+        let wobbleY = 0;
+        let glowColor: string | undefined;
+
+        if (eff === 'music_color') {
+          colorOverride = RAINBOW[(Math.floor(t * 4.5) + i) % RAINBOW.length];
+        } else if (eff === 'glow_dark') {
+          glowColor = glowPalette[i % glowPalette.length];
+        } else if (eff === 'growing') {
+          radialScale = 1 + 0.42 * (0.5 + 0.5 * Math.sin(t * 2.2 - 1.2 + i * 0.15));
+        } else if (eff === 'water_shrink') {
+          radialScale = 0.66 + 0.28 * (0.5 + 0.5 * Math.cos(t * 3 + i * 0.2));
+        } else if (eff === 'bounce_jelly') {
+          wobbleX = Math.sin(t * 7 + i * 0.5) * 0.08;
+          wobbleY = Math.cos(t * 6 + i * 0.4) * 0.07;
+        } else if (eff === 'wind_blow') {
+          wobbleX = 0.18 + Math.sin(t * 5.5 + i * 0.35) * 0.11;
+          wobbleY = Math.sin(t * 4 + i * 0.3) * 0.04;
+        }
+
+        strokeStrand(c, st, clamp(p), R, hx, hy, {
+          colorOverride,
+          radialScale,
+          wobbleX,
+          wobbleY,
+          glowColor,
+        });
+      }
+    });
+
+    drawHairEffectOverlay(c, cfg, cw, R, hx, hy, t);
+  }
 
   // Carimbos extras de massinha colocados pela criança
   stamps.forEach((st) => {
@@ -1529,7 +2389,7 @@ export function drawCard(
     }
   });
 
-  if (hand && hp) {
+  if (hand && hp && !hideHair) {
     drawHand(c, cfg, hx + hp.x * R, hy + hp.y * R, R, hp.g);
   }
 }
@@ -1827,6 +2687,7 @@ export function buildScenarioStaticBg(
     ].forEach((s, i) => {
       const miniCfg: EpisodeConfig = {
         ...cfg,
+        effect: 'none',
         style: cornerStyles[(i + cfg.seed) % cornerStyles.length],
         color: (i * 3 + cfg.seed) % 8,
         skin: (i + cfg.seed) % 5,
@@ -2021,34 +2882,141 @@ export function renderFrame(
   isTickled: boolean,
   stamps: ClayStamp[],
   sceneIndex?: number,
-  sceneTotal?: number
+  sceneTotal?: number,
+  stageModeOpts?: StageModeOpts
 ) {
   ctx.drawImage(staticBg, 0, 0);
   drawScenarioAnimatedProps(ctx, cfg, W, H, t);
+
+  if ((cfg.effect || 'none') === 'glow_dark') {
+    ctx.save();
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
 
   const cw = mainCW(W, H);
   const zoom = 1 + 0.06 * clamp(t / timing.total);
   const pop = Math.max(0.001, backOut((t - 0.1) / 0.7));
   const wiggle = isTickled ? Math.sin(performance.now() / 45) * 0.04 : 0;
 
-  ctx.save();
-  ctx.translate(W / 2, H * 0.56);
-  ctx.rotate(wiggle);
-  ctx.scale(zoom * pop, zoom * pop);
-  drawCard(
-    ctx,
-    cfg,
-    strands,
-    cw,
-    t,
-    timing.T0,
-    timing.D,
-    timing.tEnd,
-    true,
-    isTickled,
-    stamps
-  );
-  ctx.restore();
+  const drawMainCard = (hideHair: boolean) => {
+    ctx.save();
+    ctx.translate(W / 2, H * 0.56);
+    ctx.rotate(wiggle);
+    ctx.scale(zoom * pop, zoom * pop);
+    drawCard(
+      ctx,
+      cfg,
+      strands,
+      cw,
+      t,
+      timing.T0,
+      timing.D,
+      timing.tEnd,
+      true,
+      isTickled,
+      stamps,
+      hideHair
+    );
+    ctx.restore();
+  };
+
+  if (stageModeOpts?.splitBeforeAfter !== undefined) {
+    const splitX = W * clamp(stageModeOpts.splitBeforeAfter, 0.1, 0.9);
+    // Esquerda: ANTES (sem cabelo maluco)
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, splitX, H);
+    ctx.clip();
+    drawMainCard(true);
+    ctx.restore();
+
+    // Direita: DEPOIS (cabelo completo)
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(splitX, 0, W - splitX, H);
+    ctx.clip();
+    drawMainCard(false);
+    ctx.restore();
+
+    // Divisória Antes & Depois
+    ctx.save();
+    ctx.strokeStyle = '#ffd21f';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(splitX, 0);
+    ctx.lineTo(splitX, H);
+    ctx.stroke();
+
+    const fs = Math.max(18, Math.round(Math.min(W, H) * 0.036));
+    ctx.font = `800 ${fs}px "Baloo 2",system-ui,sans-serif`;
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(15,23,42,0.85)';
+    ctx.beginPath();
+    ctx.roundRect(22, H * 0.5 - 24, 118, 48, 24);
+    ctx.roundRect(W - 146, H * 0.5 - 24, 124, 48, 24);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.fillText('ANTES', 81, H * 0.5 + 1);
+    ctx.fillStyle = '#ffd21f';
+    ctx.fillText('DEPOIS', W - 84, H * 0.5 + 1);
+    ctx.restore();
+  } else {
+    drawMainCard(false);
+  }
+
+  // Cortina do Cabelo Misterioso
+  if (stageModeOpts?.mysteryCurtain) {
+    ctx.save();
+    const curW = cw * 1.08;
+    const curH = cw * 0.72;
+    const curX = W / 2 - curW / 2;
+    const curY = H * 0.56 - cw * 0.62;
+    ctx.fillStyle = '#dc2626';
+    ctx.strokeStyle = '#ffd21f';
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.roundRect(curX, curY, curW, curH, 28);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffd21f';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `800 ${Math.round(cw * 0.22)}px "Baloo 2",system-ui,sans-serif`;
+    ctx.fillText('?', W / 2, curY + curH * 0.44);
+    ctx.font = `800 ${Math.round(cw * 0.065)}px "Baloo 2",system-ui,sans-serif`;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(
+      stageModeOpts.mysteryClue || 'CABELO MISTERIOSO!',
+      W / 2,
+      curY + curH * 0.76
+    );
+    ctx.restore();
+  }
+
+  // Selo de Troféu do Desfile Seguro
+  if (stageModeOpts?.trophyBanner) {
+    ctx.save();
+    const fs = Math.max(18, Math.round(Math.min(W, H) * 0.036));
+    ctx.font = `800 ${fs}px "Baloo 2",system-ui,sans-serif`;
+    const txt = `🏆 ${stageModeOpts.trophyBanner}`;
+    const bw = ctx.measureText(txt).width + 40;
+    ctx.fillStyle = '#fef3c7';
+    ctx.strokeStyle = '#d97706';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.roundRect(20, 16, bw, 46, 23);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#92400e';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(txt, 40, 40);
+    ctx.restore();
+  }
 
   const m = Math.min(W, H);
   const bt = backOut((t - 0.25) / 0.6);
@@ -2127,6 +3095,11 @@ export function buildNarrationScript(
     const cfg = scenes[0]?.config;
     if (!cfg) return '';
     const styleInfo = HAIR_STYLES.find((s) => s.id === cfg.style) || HAIR_STYLES[0];
+    const effectInfo = HAIR_EFFECTS.find((e) => e.id === cfg.effect);
+    const effectTxt =
+      effectInfo && effectInfo.id !== 'none'
+        ? ` com o efeito mágico ${effectInfo.name}`
+        : '';
     const colorName =
       cfg.color < 0
         ? 'super colorida'
@@ -2134,7 +3107,7 @@ export function buildNarrationScript(
     return [
       `TÍTULO: ${cfg.title}`,
       '',
-      `[Abertura] Oi, turminha! Hoje vamos criar um cabelo MALUCO de massinha ${colorName}!`,
+      `[Abertura] Oi, turminha! Hoje vamos criar um cabelo MALUCO de massinha ${colorName}${effectTxt}!`,
       `[Penteado] ${styleInfo.scriptLine}`,
       `[Durante] Vamos enrolar um fio de massinha... e colar aqui! Vamos contar juntos até ${activeStrandCount}: 1, 2, 3...`,
       `[Final] ${cfg.endText} Olha só como ficou lindo o nosso penteado ${styleInfo.name.toLowerCase()}!`,
@@ -2156,6 +3129,11 @@ export function buildNarrationScript(
       CHARACTERS.find((c) => c.id === cfg.character) || CHARACTERS[0];
     const styleInfo =
       HAIR_STYLES.find((s) => s.id === cfg.style) || HAIR_STYLES[0];
+    const effectInfo = HAIR_EFFECTS.find((e) => e.id === cfg.effect);
+    const effectTxt =
+      effectInfo && effectInfo.id !== 'none'
+        ? ` e efeito ${effectInfo.name}`
+        : '';
     const colorName =
       cfg.color < 0
         ? 'colorida'
@@ -2169,7 +3147,7 @@ export function buildNarrationScript(
         ? ' com um bigode engraçado'
         : '';
     lines.push(
-      `[Cena ${idx + 1}] Agora é a vez de ${charInfo.name}! Vamos fazer o penteado ${styleInfo.name} com massinha ${colorName} (${cfg.count} fios)${facialTxt}! ${cfg.endText}`
+      `[Cena ${idx + 1}] Agora é a vez de ${charInfo.name}! Vamos fazer o penteado ${styleInfo.name} com massinha ${colorName} (${cfg.count} fios)${effectTxt}${facialTxt}! ${cfg.endText}`
     );
   });
 

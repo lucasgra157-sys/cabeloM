@@ -1,5 +1,11 @@
 import { buildStrands, computeTiming } from '../canvas/renderer';
-import { CHARACTERS, COLORS, HAIR_STYLES, SCENARIOS } from '../data/catalog';
+import {
+  CHARACTERS,
+  COLORS,
+  HAIR_EFFECTS,
+  HAIR_STYLES,
+  SCENARIOS,
+} from '../data/catalog';
 import { EpisodeConfig, SceneItem } from '../types/studio';
 
 export interface SeoBundle {
@@ -27,6 +33,9 @@ export function generateYouTubeSeo(
     HAIR_STYLES.find((s) => s.id === cfg.style) || HAIR_STYLES[0];
   const scenarioInfo =
     SCENARIOS.find((s) => s.id === cfg.scenario) || SCENARIOS[0];
+  const effectInfo =
+    HAIR_EFFECTS.find((e) => e.id === (cfg.effect || 'none')) ||
+    HAIR_EFFECTS[0];
   const colorName =
     cfg.color < 0 ? 'Colorida' : COLORS[cfg.color]?.[0] || 'Amarela';
 
@@ -74,10 +83,13 @@ export function generateYouTubeSeo(
     ];
   }
 
+  const effectSnippet =
+    effectInfo.id !== 'none' ? ` com efeito ${effectInfo.name.toLowerCase()}` : '';
+
   const introLine =
     count > 1
       ? `Oi, turminha! Hoje tem um vídeo completo com ${count} cenas de Cabelo Maluco de Massinha no Canal Massinha Kids!`
-      : `Oi, turminha! No episódio de hoje do Canal Massinha Kids, o personagem ${charInfo.name} (${charInfo.role}) foi até o cenário ${scenarioInfo.name} para fazer um penteado ${styleInfo.name} super divertido com massinha ${colorName.toLowerCase()}!`;
+      : `Oi, turminha! No episódio de hoje do Canal Massinha Kids, o personagem ${charInfo.name} (${charInfo.role}) foi até o cenário ${scenarioInfo.name} para fazer um penteado ${styleInfo.name} super divertido${effectSnippet} com massinha ${colorName.toLowerCase()}!`;
 
   const description = [
     introLine,
@@ -103,6 +115,7 @@ export function generateYouTubeSeo(
     `${charInfo.name.toLowerCase()} massinha`,
     `cenário ${scenarioInfo.name.toLowerCase()}`,
     `massinha ${colorName.toLowerCase()}`,
+    ...(effectInfo.id !== 'none' ? [`efeito ${effectInfo.name.toLowerCase()}`] : []),
     'desenho infantil',
     'brincadeira para crianças',
     'massinha play doh',

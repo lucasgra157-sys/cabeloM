@@ -6,6 +6,7 @@ import {
   computeTiming,
   mainCW,
   renderFrame,
+  StageModeOpts,
 } from './canvas/renderer';
 import { ControlSidebar } from './components/ControlSidebar';
 import {
@@ -23,6 +24,7 @@ import {
   COLORS,
   DEFAULT_CONFIG,
   FORMATS,
+  HAIR_EFFECTS,
   HAIR_STYLES,
   RAINBOW,
   SCENARIOS,
@@ -35,6 +37,7 @@ import {
   EpisodeConfig,
   FloatingBurst,
   FormatId,
+  GincanaModeId,
   PresetEpisode,
   RewardState,
   SceneItem,
@@ -129,6 +132,10 @@ export default function App() {
   const [confettiKey, setConfettiKey] = useState(0);
   const [celebrationBanner, setCelebrationBanner] =
     useState<CelebrationBannerData | null>(null);
+  const [gincanaMode, setGincanaMode] = useState<GincanaModeId>('none');
+  const [mysteryRevealed, setMysteryRevealed] = useState(false);
+  const [beforeAfterRatio, setBeforeAfterRatio] = useState(0.5);
+  const [paradeTrophyAwarded, setParadeTrophyAwarded] = useState(false);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const staticBgRef = useRef<HTMLCanvasElement | null>(null);
@@ -161,6 +168,30 @@ export default function App() {
     () => buildNarrationScript(scenes, strands.length),
     [scenes, strands.length]
   );
+
+  const stageModeOpts = useMemo<StageModeOpts | undefined>(() => {
+    if (gincanaMode === 'before_after') {
+      return { splitBeforeAfter: beforeAfterRatio };
+    }
+    if (gincanaMode === 'mystery' && !mysteryRevealed) {
+      const styleObj =
+        HAIR_STYLES.find((s) => s.id === config.style) || HAIR_STYLES[0];
+      return {
+        mysteryCurtain: true,
+        mysteryClue: `Dica: ${styleObj.shortDesc}!`,
+      };
+    }
+    if (gincanaMode === 'parade' && paradeTrophyAwarded) {
+      return { trophyBanner: 'Campeão do Desfile!' };
+    }
+    return undefined;
+  }, [
+    beforeAfterRatio,
+    config.style,
+    gincanaMode,
+    mysteryRevealed,
+    paradeTrophyAwarded,
+  ]);
 
   useEffect(() => {
     try {
@@ -292,7 +323,8 @@ export default function App() {
         isTickled,
         stamps,
         activeSceneIndex,
-        scenes.length
+        scenes.length,
+        stageModeOpts
       );
     },
     [
@@ -302,6 +334,7 @@ export default function App() {
       fmtInfo.w,
       isTickled,
       scenes.length,
+      stageModeOpts,
       stamps,
       strands,
       timing,
@@ -314,6 +347,20 @@ export default function App() {
       setPlayTimeSec(grandTotalSec);
     }
   }, [playing, drawCurrentPoster, grandTotalSec]);
+
+  // Animate special hair effects live on idle poster so kids see the magic right away
+  useEffect(() => {
+    if (playing || (config.effect || 'none') === 'none') return;
+    let rafId = 0;
+    const t0 = performance.now();
+    const tick = () => {
+      const elapsed = (performance.now() - t0) / 1000;
+      drawCurrentPoster(timing.tEnd + 0.5 + elapsed);
+      rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [playing, config.effect, drawCurrentPoster, timing.tEnd]);
 
   useEffect(() => {
     try {
@@ -502,7 +549,8 @@ export default function App() {
             false,
             last.scene.stamps,
             lastIdx,
-            timeline.length
+            timeline.length,
+            stageModeOpts
           );
           setPlayTimeSec(totalVideoSec);
           const rc = recorderRef.current;
@@ -564,7 +612,8 @@ export default function App() {
           false,
           entry.scene.stamps,
           idx,
-          timeline.length
+          timeline.length,
+          stageModeOpts
         );
         setPlayTimeSec(t);
         rafRef.current = requestAnimationFrame(loop);
@@ -572,7 +621,7 @@ export default function App() {
 
       rafRef.current = requestAnimationFrame(loop);
     },
-    [applyRewardDelta, scenes, stopPlayback, triggerCelebration]
+    [applyRewardDelta, scenes, stageModeOpts, stopPlayback, triggerCelebration]
   );
 
   useEffect(() => {
@@ -664,6 +713,11 @@ export default function App() {
       return 'beard_mustache';
     };
 
+    const effectObj =
+      nextIdx % 2 === 0
+        ? HAIR_EFFECTS[1 + (nextIdx % (HAIR_EFFECTS.length - 1))]
+        : HAIR_EFFECTS[0];
+
     const newScene: SceneItem = {
       id: makeSceneId(nextIdx + 1),
       config: {
@@ -672,6 +726,7 @@ export default function App() {
         character: charObj.id,
         scenario: scenarioObj.id,
         accessory: acc,
+        effect: effectObj.id,
         color: nextIdx % COLORS.length,
         skin: charObj.defaultSkin,
         shirt: nextIdx % SHIRTS.length,
@@ -759,6 +814,10 @@ export default function App() {
       }
       const scenarioObj = pickedScenarios[i % pickedScenarios.length];
       const acc = ACCESSORIES[i % ACCESSORIES.length].id;
+      const eff =
+        i % 2 === 0
+          ? HAIR_EFFECTS[1 + (i % (HAIR_EFFECTS.length - 1))].id
+          : 'none';
       return {
         id: makeSceneId(`30-${i}`),
         config: {
@@ -768,6 +827,7 @@ export default function App() {
           scenario: scenarioObj.id,
           accessory: acc,
           facialHair: facialKind || 'none',
+          effect: eff,
           color:
             styleObj.id === 'rainbow'
               ? -1
@@ -863,6 +923,10 @@ export default function App() {
         if (r < 0.78) return 'beard';
         return 'beard_mustache';
       })(),
+      effect:
+        Math.random() < 0.65
+          ? HAIR_EFFECTS[1 + Math.floor(Math.random() * (HAIR_EFFECTS.length - 1))].id
+          : 'none',
       count: 10 + Math.floor(Math.random() * 12),
       seed: 1 + Math.floor(Math.random() * 999),
       title: pick(titles),
@@ -882,6 +946,7 @@ export default function App() {
       const nextCfg: EpisodeConfig = {
         ...config,
         facialHair: 'none',
+        effect: 'none',
         ...preset.config,
       };
       const nextScenes = scenes.map((sc, idx) =>
@@ -893,6 +958,58 @@ export default function App() {
     },
     [activeSceneIndex, config, scenes, startPlayback]
   );
+
+  const handleChangeGincanaMode = useCallback(
+    (mode: GincanaModeId) => {
+      playPopSound(config.music, 1.15);
+      setGincanaMode(mode);
+      setParadeTrophyAwarded(false);
+      if (mode === 'mystery') {
+        setMysteryRevealed(false);
+        setStatusMessage('Modo Cabelo Misterioso! Tente adivinhar antes de revelar!');
+      } else if (mode === 'parade') {
+        setStatusMessage('Desfile Seguro! Todos ganham palmas e troféu!');
+      } else if (mode === 'battle') {
+        setStatusMessage('Batalha Amigável! Vote e torça com alegria!');
+      } else if (mode === 'raffle') {
+        setStatusMessage('Sorteio Maluco pronto! Gire a roleta!');
+      } else if (mode === 'before_after') {
+        setBeforeAfterRatio(0.5);
+        setStatusMessage('Antes e Depois ativo! Arraste a divisória para comparar!');
+      } else {
+        setStatusMessage('Modo Estúdio Livre ativado!');
+      }
+    },
+    [config.music]
+  );
+
+  const handleRaffleApply = useCallback(() => {
+    const pick = <T,>(arr: T[]): T =>
+      arr[Math.floor(Math.random() * arr.length)];
+    const chosenChar = pick(CHARACTERS);
+    const chosenStyle = pick(HAIR_STYLES);
+    const chosenEffect =
+      HAIR_EFFECTS[1 + Math.floor(Math.random() * (HAIR_EFFECTS.length - 1))];
+    updateConfig(
+      {
+        character: chosenChar.id,
+        skin: chosenChar.defaultSkin,
+        shirt: chosenChar.defaultShirt,
+        style: chosenStyle.id,
+        effect: chosenEffect.id,
+        title: `Sorteio: ${chosenChar.name} ${chosenStyle.name}!`,
+      },
+      true
+    );
+    playRewardFanfare(config.music);
+    triggerCelebration(
+      'Sorteio Maluco!',
+      `${chosenChar.name} tirou ${chosenStyle.name} com ${chosenEffect.name}!`,
+      3,
+      true
+    );
+    applyRewardDelta((prev) => ({ ...prev, stars: prev.stars + 3 }));
+  }, [applyRewardDelta, config.music, triggerCelebration, updateConfig]);
 
   const addFloatingBurst = (
     xPct: number,
@@ -1124,6 +1241,57 @@ export default function App() {
             onDownloadVideo={handleDownloadVideo}
             onToggleSpeakScript={handleToggleSpeak}
             onCopyScript={handleCopyScript}
+            gincanaMode={gincanaMode}
+            mysteryRevealed={mysteryRevealed}
+            beforeAfterRatio={beforeAfterRatio}
+            paradeTrophyAwarded={paradeTrophyAwarded}
+            onChangeGincanaMode={handleChangeGincanaMode}
+            onRevealMystery={() => {
+              setMysteryRevealed(true);
+              playRewardFanfare(config.music);
+              triggerCelebration(
+                'Cabelo Misterioso Revelado!',
+                'Que surpresa divertida! Todo mundo acertou?',
+                3,
+                true
+              );
+              applyRewardDelta((prev) => ({ ...prev, stars: prev.stars + 3 }));
+            }}
+            onHideMystery={() => {
+              const chosenStyle =
+                HAIR_STYLES[Math.floor(Math.random() * HAIR_STYLES.length)];
+              updateConfig({ style: chosenStyle.id }, true);
+              setMysteryRevealed(false);
+            }}
+            onChangeBeforeAfter={(ratio) => setBeforeAfterRatio(ratio)}
+            onAwardParadeTrophy={() => {
+              setParadeTrophyAwarded(true);
+              playRewardFanfare(config.music);
+              triggerCelebration(
+                'Troféu do Desfile Entregue!',
+                'Competição segura: todos os estilos brilharam até o final!',
+                5,
+                true
+              );
+              applyRewardDelta((prev) => ({ ...prev, stars: prev.stars + 5 }));
+            }}
+            onRaffleApply={handleRaffleApply}
+            onNextScene={() => {
+              const next = (activeSceneIndex + 1) % scenes.length;
+              setActiveSceneIndex(next);
+              setParadeTrophyAwarded(false);
+              playPopSound(config.music, 1.15);
+            }}
+            onCheerBattle={(winnerTitle) => {
+              playRewardFanfare(config.music);
+              triggerCelebration(
+                winnerTitle,
+                'Na gincana segura todo mundo ganha aplausos!',
+                2,
+                true
+              );
+              applyRewardDelta((prev) => ({ ...prev, stars: prev.stars + 2 }));
+            }}
           />
 
           <ControlSidebar

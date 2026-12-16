@@ -6,12 +6,14 @@ import {
   SlidersHorizontal,
   Smile,
   Sparkles,
+  Wand2,
 } from 'lucide-react';
 import {
   ACCESSORIES,
   CHARACTERS,
   COLORS,
   FACIAL_HAIRS,
+  HAIR_EFFECTS,
   HAIR_STYLES,
   PRESET_EPISODES,
   SCENARIOS,
@@ -41,20 +43,48 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
   onSelectPreset,
 }) => {
   const [activeTab, setActiveTab] = useState<StudioTab>('hair');
+  const [hairFilter, setHairFilter] = useState<'all' | 'new'>('all');
+  const [charFilter, setCharFilter] = useState<'all' | 'brazil'>('all');
 
   const q = searchQuery.trim().toLowerCase();
 
+  const brazilIds = new Set(['capybara', 'macaw', 'boto', 'toucan']);
+  const newHairIds = new Set([
+    'spaghetti',
+    'popcorn',
+    'cotton_candy',
+    'christmas_tree',
+    'bird_nest',
+    'volcano',
+    'jelly',
+    'cupcake',
+    'invisible',
+    'watermelon',
+    'cloud_rain',
+    'mushroom',
+    'pizza',
+    'rocket_clay',
+    'sunflower',
+    'music_notes',
+    'balloon_bunch',
+    'honeycomb',
+    'lego_blocks',
+    'snail_shell',
+  ]);
+
   const filteredHairs = HAIR_STYLES.filter(
     (h) =>
-      !q ||
-      h.name.toLowerCase().includes(q) ||
-      h.shortDesc.toLowerCase().includes(q)
+      (hairFilter === 'all' || newHairIds.has(h.id)) &&
+      (!q ||
+        h.name.toLowerCase().includes(q) ||
+        h.shortDesc.toLowerCase().includes(q))
   );
   const filteredChars = CHARACTERS.filter(
     (c) =>
-      !q ||
-      c.name.toLowerCase().includes(q) ||
-      c.role.toLowerCase().includes(q)
+      (charFilter === 'all' || brazilIds.has(c.id)) &&
+      (!q ||
+        c.name.toLowerCase().includes(q) ||
+        c.role.toLowerCase().includes(q))
   );
   const filteredScenarios = SCENARIOS.filter(
     (s) =>
@@ -139,19 +169,40 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
           </button>
         </div>
 
-        {/* Tab 1: 12 Modelos de Cabelo + Cores rápidas */}
+        {/* Tab 1: 44 Modelos de Cabelo + 12 Efeitos Mágicos + Cores rápidas */}
         {activeTab === 'hair' && (
           <div className="flex flex-col gap-4">
             <div>
-              <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
                 <h2 className="font-display text-lg font-extrabold text-slate-900">
-                  Escolha o Cabelo Maluco
+                  Cabelo Maluco
                 </h2>
-                <span className="text-xs font-bold text-slate-500">
-                  {filteredHairs.length} modelos
-                </span>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setHairFilter('all')}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-extrabold cursor-pointer whitespace-nowrap ${
+                      hairFilter === 'all'
+                        ? 'bg-[#0F172A] text-white'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    Todos ({HAIR_STYLES.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setHairFilter('new')}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-extrabold cursor-pointer whitespace-nowrap ${
+                      hairFilter === 'new'
+                        ? 'bg-[#FF6B5B] text-white'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    Novos (+20)
+                  </button>
+                </div>
               </div>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2 max-h-[296px] overflow-y-auto pr-1">
                 {filteredHairs.map((h) => {
                   const selected = config.style === h.id;
                   return (
@@ -173,6 +224,52 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                         </div>
                         <div className="text-[11px] font-bold text-slate-500 truncate">
                           {h.shortDesc}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 12 Efeitos Mágicos no Cabelo */}
+            <div className="pt-2 border-t border-slate-100">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-1.5">
+                  <Wand2 className="w-4 h-4 text-[#7C3AED]" />
+                  <span className="text-xs font-extrabold text-slate-700">
+                    Efeitos Mágicos (12)
+                  </span>
+                </div>
+                <span className="text-[11px] font-bold text-slate-500">
+                  {HAIR_EFFECTS.find((e) => e.id === (config.effect || 'none'))?.name}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-1.5 max-h-[172px] overflow-y-auto pr-1">
+                {HAIR_EFFECTS.map((ef) => {
+                  const active = (config.effect || 'none') === ef.id;
+                  return (
+                    <button
+                      key={ef.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => onUpdate({ effect: ef.id }, false)}
+                      className={`flex items-center gap-2 px-2.5 py-2 min-h-[42px] rounded-xl border-2 text-left transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-[#F5F3FF] border-[#7C3AED] text-[#4C1D95]'
+                          : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-slate-300'
+                      }`}
+                    >
+                      <span
+                        className="w-2.5 h-2.5 rounded-full shrink-0"
+                        style={{ backgroundColor: ef.color }}
+                      />
+                      <div className="min-w-0">
+                        <div className="font-extrabold text-xs truncate">
+                          {ef.name}
+                        </div>
+                        <div className="text-[10px] font-bold text-slate-500 truncate">
+                          {ef.shortDesc}
                         </div>
                       </div>
                     </button>
@@ -227,19 +324,40 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
           </div>
         )}
 
-        {/* Tab 2: 8 Personagens + Acessórios + Pele/Roupa */}
+        {/* Tab 2: 24 Personagens (incluindo Turma Brasileira) + Acessórios + Pele/Roupa */}
         {activeTab === 'character' && (
           <div className="flex flex-col gap-4">
             <div>
-              <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
                 <h2 className="font-display text-lg font-extrabold text-slate-900">
-                  Escolha o Personagem
+                  Personagem
                 </h2>
-                <span className="text-xs font-bold text-slate-500">
-                  {filteredChars.length} amigos
-                </span>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setCharFilter('all')}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-extrabold cursor-pointer whitespace-nowrap ${
+                      charFilter === 'all'
+                        ? 'bg-[#0F172A] text-white'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    Todos ({CHARACTERS.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCharFilter('brazil')}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-extrabold cursor-pointer whitespace-nowrap ${
+                      charFilter === 'brazil'
+                        ? 'bg-emerald-600 text-white'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    Brasil (4)
+                  </button>
+                </div>
               </div>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2 max-h-[280px] overflow-y-auto pr-1">
                 {filteredChars.map((ch) => {
                   const selected = config.character === ch.id;
                   return (

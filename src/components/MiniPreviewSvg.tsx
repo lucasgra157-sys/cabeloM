@@ -184,6 +184,161 @@ export const HairMiniSvg: React.FC<{ styleId: HairStyleId; color?: string }> = (
           <circle cx="49" cy="16" r="4.5" fill="#3aa7ff" />
         </g>
       )}
+      {styleId === 'spaghetti' && (
+        <g stroke="#222" strokeWidth="1.6" strokeLinecap="round">
+          <path d="M18 32 Q12 14 24 12 Q32 6 40 12 Q52 14 46 32" fill="none" stroke="#fbbf24" strokeWidth="5" />
+          <path d="M22 22 Q32 14 42 22" fill="none" stroke="#ef4444" strokeWidth="4" />
+          <circle cx="26" cy="14" r="3.5" fill="#9a6236" />
+          <circle cx="38" cy="14" r="3.5" fill="#9a6236" />
+        </g>
+      )}
+      {styleId === 'popcorn' && (
+        <g stroke="#222" strokeWidth="1.6">
+          <rect x="21" y="18" width="22" height="10" rx="2" fill="#ef4444" />
+          <line x1="28" y1="18" x2="28" y2="28" stroke="#fff" strokeWidth="3" />
+          <line x1="36" y1="18" x2="36" y2="28" stroke="#fff" strokeWidth="3" />
+          <circle cx="23" cy="13" r="4.5" fill="#fffbeb" />
+          <circle cx="32" cy="10" r="5" fill="#fef08a" />
+          <circle cx="41" cy="13" r="4.5" fill="#fffbeb" />
+        </g>
+      )}
+      {styleId === 'cotton_candy' && (
+        <g stroke="#222" strokeWidth="1.6">
+          <circle cx="22" cy="18" r="7" fill="#ff6fae" />
+          <circle cx="42" cy="18" r="7" fill="#7dd3fc" />
+          <circle cx="32" cy="12" r="8.5" fill="#f472b6" />
+        </g>
+      )}
+      {styleId === 'christmas_tree' && (
+        <g stroke="#222" strokeWidth="1.6" strokeLinejoin="round">
+          <polygon points="16,26 32,7 48,26" fill="#22c55e" />
+          <circle cx="26" cy="21" r="2.2" fill="#ef4444" />
+          <circle cx="38" cy="21" r="2.2" fill="#3aa7ff" />
+          <circle cx="32" cy="6" r="3.5" fill="#ffd21f" />
+        </g>
+      )}
+      {styleId === 'bird_nest' && (
+        <g stroke="#222" strokeWidth="1.6">
+          <ellipse cx="32" cy="21" rx="14" ry="6" fill="#9a6236" />
+          <circle cx="32" cy="14" r="5.5" fill="#38bdf8" />
+          <polygon points="36,13 42,15 36,17" fill="#ff8a1f" />
+        </g>
+      )}
+      {styleId === 'volcano' && (
+        <g stroke="#222" strokeWidth="1.6" strokeLinejoin="round">
+          <polygon points="17,26 26,11 38,11 47,26" fill="#78350f" />
+          <path d="M27 11 Q32 3 37 11" fill="none" stroke="#ff8a1f" strokeWidth="3.5" />
+          <circle cx="25" cy="6" r="2.5" fill="#ef4444" />
+          <circle cx="39" cy="5" r="2.5" fill="#ffd21f" />
+        </g>
+      )}
+      {styleId === 'jelly' && (
+        <g stroke="#222" strokeWidth="1.6">
+          <path d="M18 26 Q20 11 32 10 Q44 11 46 26 Z" fill="#ff4a6e" />
+          <circle cx="32" cy="8" r="3" fill="#ef4444" />
+        </g>
+      )}
+      {styleId === 'cupcake' && (
+        <g stroke="#222" strokeWidth="1.6">
+          <rect x="20" y="19" width="24" height="8" rx="2" fill="#f472b6" />
+          <ellipse cx="32" cy="16" rx="13" ry="6" fill={color} />
+          <circle cx="32" cy="8" r="3.2" fill="#ef4444" />
+        </g>
+      )}
+      {styleId === 'invisible' && (
+        <g stroke="#38bdf8" strokeWidth="2.2" strokeDasharray="3 2.5" fill="none">
+          <path d="M16 26 Q20 7 32 9 Q44 7 48 26" />
+          <circle cx="22" cy="11" r="2" fill="#fde047" stroke="none" />
+          <circle cx="42" cy="11" r="2" fill="#67e8f9" stroke="none" />
+        </g>
+      )}
+      {styleId === 'watermelon' && (
+        <g stroke="#222" strokeWidth="1.6" strokeLinejoin="round">
+          <polygon points="16,25 32,6 48,25" fill="#22c55e" />
+          <polygon points="20,24 32,10 44,24" fill="#ef4444" />
+          <circle cx="29" cy="20" r="1.2" fill="#1e293b" stroke="none" />
+          <circle cx="35" cy="20" r="1.2" fill="#1e293b" stroke="none" />
+        </g>
+      )}
+      {styleId === 'cloud_rain' && (
+        <g stroke="#222" strokeWidth="1.5">
+          <circle cx="23" cy="17" r="6" fill="#fff" />
+          <circle cx="32" cy="13" r="7" fill="#fff" />
+          <circle cx="41" cy="17" r="6" fill="#fff" />
+          <line x1="18" y1="24" x2="18" y2="30" stroke="#38bdf8" strokeWidth="2.5" strokeLinecap="round" />
+          <line x1="46" y1="24" x2="46" y2="30" stroke="#38bdf8" strokeWidth="2.5" strokeLinecap="round" />
+        </g>
+      )}
+      {styleId === 'mushroom' && (
+        <g stroke="#222" strokeWidth="1.6">
+          <rect x="27" y="18" width="10" height="9" fill="#fef3c7" />
+          <path d="M14 20 Q32 2 50 20 Z" fill="#ef4444" />
+          <circle cx="25" cy="14" r="2.5" fill="#fff" stroke="none" />
+          <circle cx="38" cy="15" r="2.5" fill="#fff" stroke="none" />
+        </g>
+      )}
+      {styleId === 'pizza' && (
+        <g stroke="#222" strokeWidth="1.6" strokeLinejoin="round">
+          <polygon points="16,25 32,7 48,25" fill="#f59e0b" />
+          <polygon points="20,24 32,11 44,24" fill="#fde047" />
+          <circle cx="29" cy="20" r="2.4" fill="#ef4444" />
+          <circle cx="35" cy="19" r="2.2" fill="#ef4444" />
+        </g>
+      )}
+      {styleId === 'rocket_clay' && (
+        <g stroke="#222" strokeWidth="1.6">
+          <rect x="26" y="10" width="12" height="16" rx="4" fill="#f8fafc" />
+          <polygon points="25,11 32,2 39,11" fill="#ef4444" />
+          <circle cx="32" cy="17" r="3" fill="#38bdf8" />
+        </g>
+      )}
+      {styleId === 'sunflower' && (
+        <g stroke="#222" strokeWidth="1.5">
+          <circle cx="20" cy="16" r="5" fill="#ffd21f" />
+          <circle cx="26" cy="9" r="5" fill="#ffd21f" />
+          <circle cx="38" cy="9" r="5" fill="#ffd21f" />
+          <circle cx="44" cy="16" r="5" fill="#ffd21f" />
+          <circle cx="32" cy="16" r="6.5" fill="#78350f" />
+        </g>
+      )}
+      {styleId === 'music_notes' && (
+        <g stroke="#222" strokeWidth="1.6" fill={color}>
+          <circle cx="22" cy="19" r="4" />
+          <path d="M26 19 V8 L32 10" fill="none" stroke="#222" strokeWidth="2.5" strokeLinecap="round" />
+          <circle cx="40" cy="17" r="4" fill="#a46bff" />
+          <path d="M44 17 V6 L50 8" fill="none" stroke="#222" strokeWidth="2.5" strokeLinecap="round" />
+        </g>
+      )}
+      {styleId === 'balloon_bunch' && (
+        <g stroke="#222" strokeWidth="1.5">
+          <circle cx="21" cy="14" r="5.5" fill="#ff4a6e" />
+          <circle cx="32" cy="9" r="6" fill="#ffd21f" />
+          <circle cx="43" cy="14" r="5.5" fill="#3aa7ff" />
+        </g>
+      )}
+      {styleId === 'honeycomb' && (
+        <g stroke="#222" strokeWidth="1.5">
+          <circle cx="25" cy="18" r="5" fill="#ffd21f" />
+          <circle cx="39" cy="18" r="5" fill="#f59e0b" />
+          <circle cx="32" cy="11" r="5" fill="#ffd21f" />
+          <circle cx="44" cy="9" r="3" fill="#1e293b" />
+        </g>
+      )}
+      {styleId === 'lego_blocks' && (
+        <g stroke="#222" strokeWidth="1.6">
+          <rect x="17" y="18" width="14" height="8" rx="1.5" fill="#ef4444" />
+          <rect x="33" y="18" width="14" height="8" rx="1.5" fill="#3aa7ff" />
+          <rect x="24" y="10" width="16" height="8" rx="1.5" fill="#ffd21f" />
+        </g>
+      )}
+      {styleId === 'snail_shell' && (
+        <g stroke="#222" strokeWidth="1.8" fill="none">
+          <circle cx="32" cy="15" r="9.5" fill={color} />
+          <path d="M32 15 m-4 0 a 4 4 0 1 0 8 0 a 2 2 0 1 0 -4 0" />
+          <circle cx="20" cy="14" r="2.2" fill="#fef08a" />
+          <circle cx="44" cy="14" r="2.2" fill="#fef08a" />
+        </g>
+      )}
 
       {/* Simple friendly head */}
       <circle cx="32" cy="36" r="14" fill="#f6d2a8" stroke="#222" strokeWidth="2" />
@@ -216,6 +371,10 @@ export const CharacterMiniSvg: React.FC<{ charId: CharacterId }> = ({ charId }) 
     bear: '#c98a5b',
     mermaid_kid: '#99f6e4',
     detective: '#e8b184',
+    capybara: '#c68642',
+    macaw: '#38bdf8',
+    boto: '#f9a8d4',
+    toucan: '#334155',
   };
   const skin = skinMap[charId];
   return (
@@ -269,6 +428,24 @@ export const CharacterMiniSvg: React.FC<{ charId: CharacterId }> = ({ charId }) 
           <ellipse cx="48" cy="30" rx="4" ry="6" transform="rotate(-18 48 30)" />
         </g>
       )}
+      {charId === 'capybara' && (
+        <g fill="#c68642" stroke="#222" strokeWidth="2">
+          <ellipse cx="20" cy="18" rx="4" ry="5" />
+          <ellipse cx="44" cy="18" rx="4" ry="5" />
+        </g>
+      )}
+      {charId === 'macaw' && (
+        <g stroke="#222" strokeWidth="1.6">
+          <ellipse cx="16" cy="27" rx="4" ry="2.8" fill="#ffd21f" />
+          <ellipse cx="48" cy="27" rx="4" ry="2.8" fill="#ffd21f" />
+        </g>
+      )}
+      {charId === 'boto' && (
+        <g fill="#f9a8d4" stroke="#222" strokeWidth="1.8">
+          <ellipse cx="15" cy="33" rx="4.5" ry="2.6" transform="rotate(25 15 33)" />
+          <ellipse cx="49" cy="33" rx="4.5" ry="2.6" transform="rotate(-25 49 33)" />
+        </g>
+      )}
 
       {charId === 'robot' ? (
         <rect x="16" y="14" width="32" height="30" rx="8" fill={skin} stroke="#222" strokeWidth="2" />
@@ -302,6 +479,22 @@ export const CharacterMiniSvg: React.FC<{ charId: CharacterId }> = ({ charId }) 
           <line x1="23" y1="24" x2="29" y2="22" />
           <line x1="35" y1="22" x2="41" y2="24" />
         </g>
+      )}
+      {charId === 'macaw' && (
+        <g fill="#f8fafc">
+          <ellipse cx="26" cy="29" rx="5.5" ry="5" />
+          <ellipse cx="38" cy="29" rx="5.5" ry="5" />
+        </g>
+      )}
+      {charId === 'toucan' && (
+        <g>
+          <path d="M22 39 Q32 48 42 39" fill="#fde047" />
+          <circle cx="26" cy="29" r="4.5" fill="#38bdf8" />
+          <circle cx="38" cy="29" r="4.5" fill="#38bdf8" />
+        </g>
+      )}
+      {charId === 'capybara' && (
+        <ellipse cx="32" cy="36" rx="8" ry="5" fill="#92400e" />
       )}
 
       <circle
@@ -349,7 +542,13 @@ export const CharacterMiniSvg: React.FC<{ charId: CharacterId }> = ({ charId }) 
           <circle cx="43" cy="24" r="2" />
         </g>
       )}
-      <path d="M27 36 Q32 41 37 36" fill="none" stroke="#222" strokeWidth="2.2" strokeLinecap="round" />
+      {charId === 'toucan' ? (
+        <path d="M30 33 Q40 31 44 38 Q35 41 29 38 Z" fill="#ff8a1f" stroke="#222" strokeWidth="1.6" />
+      ) : charId === 'macaw' ? (
+        <polygon points="29,33 35,33 32,39" fill="#ffd21f" stroke="#222" strokeWidth="1.5" />
+      ) : (
+        <path d="M27 36 Q32 41 37 36" fill="none" stroke="#222" strokeWidth="2.2" strokeLinecap="round" />
+      )}
     </svg>
   );
 };

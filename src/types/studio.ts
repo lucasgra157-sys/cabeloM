@@ -22,7 +22,27 @@ export type HairStyleId =
   | 'butterfly'
   | 'bob'
   | 'pompadour'
-  | 'galaxy';
+  | 'galaxy'
+  | 'spaghetti'
+  | 'popcorn'
+  | 'cotton_candy'
+  | 'christmas_tree'
+  | 'bird_nest'
+  | 'volcano'
+  | 'jelly'
+  | 'cupcake'
+  | 'invisible'
+  | 'watermelon'
+  | 'cloud_rain'
+  | 'mushroom'
+  | 'pizza'
+  | 'rocket_clay'
+  | 'sunflower'
+  | 'music_notes'
+  | 'balloon_bunch'
+  | 'honeycomb'
+  | 'lego_blocks'
+  | 'snail_shell';
 
 export type CharacterId =
   | 'leo'
@@ -44,7 +64,11 @@ export type CharacterId =
   | 'fox'
   | 'bear'
   | 'mermaid_kid'
-  | 'detective';
+  | 'detective'
+  | 'capybara'
+  | 'macaw'
+  | 'boto'
+  | 'toucan';
 
 export type ScenarioId =
   | 'wood'
@@ -68,6 +92,29 @@ export type AccessoryId =
 
 export type FacialHairId = 'none' | 'mustache' | 'beard' | 'beard_mustache';
 
+export type HairEffectId =
+  | 'none'
+  | 'music_color'
+  | 'glitter'
+  | 'glow_dark'
+  | 'growing'
+  | 'water_shrink'
+  | 'bounce_jelly'
+  | 'confetti_rain'
+  | 'bubbles_effect'
+  | 'rainbow_aura'
+  | 'wind_blow'
+  | 'hearts_float'
+  | 'snow_sparkle';
+
+export type GincanaModeId =
+  | 'none'
+  | 'parade'
+  | 'battle'
+  | 'raffle'
+  | 'mystery'
+  | 'before_after';
+
 export type FormatId = 'hor' | 'ver' | 'sq';
 
 export type CanvasToolMode = 'tickle' | 'stamp_ball' | 'stamp_star';
@@ -87,6 +134,7 @@ export interface EpisodeConfig {
   scenario: ScenarioId;
   accessory: AccessoryId;
   facialHair: FacialHairId;
+  effect: HairEffectId;
   color: number; // -1 = rainbow/multicolor
   skin: number;
   shirt: number;
@@ -112,6 +160,20 @@ export interface HairStyleInfo {
   shortDesc: string;
   scriptLine: string;
   badgeColor: string;
+}
+
+export interface HairEffectInfo {
+  id: HairEffectId;
+  name: string;
+  shortDesc: string;
+  color: string;
+}
+
+export interface GincanaModeInfo {
+  id: GincanaModeId;
+  name: string;
+  shortDesc: string;
+  accent: string;
 }
 
 export interface CharacterInfo {

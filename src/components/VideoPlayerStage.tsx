@@ -19,14 +19,22 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { CHARACTERS, FORMATS, HAIR_STYLES, SCENARIOS } from '../data/catalog';
+import {
+  CHARACTERS,
+  FORMATS,
+  HAIR_EFFECTS,
+  HAIR_STYLES,
+  SCENARIOS,
+} from '../data/catalog';
 import {
   CanvasToolMode,
   EpisodeConfig,
   FloatingBurst,
   FormatId,
+  GincanaModeId,
   SceneItem,
 } from '../types/studio';
+import { GincanaPanel } from './GincanaPanel';
 import { CharacterMiniSvg } from './MiniPreviewSvg';
 import { SceneStoryboard } from './SceneStoryboard';
 
@@ -70,6 +78,18 @@ interface VideoPlayerStageProps {
   onDownloadVideo: () => void;
   onToggleSpeakScript: () => void;
   onCopyScript: () => void;
+  gincanaMode: GincanaModeId;
+  mysteryRevealed: boolean;
+  beforeAfterRatio: number;
+  paradeTrophyAwarded: boolean;
+  onChangeGincanaMode: (mode: GincanaModeId) => void;
+  onRevealMystery: () => void;
+  onHideMystery: () => void;
+  onChangeBeforeAfter: (ratio: number) => void;
+  onAwardParadeTrophy: () => void;
+  onRaffleApply: () => void;
+  onNextScene: () => void;
+  onCheerBattle: (winnerTitle: string) => void;
 }
 
 function formatClock(sec: number): string {
@@ -119,6 +139,18 @@ export const VideoPlayerStage: React.FC<VideoPlayerStageProps> = ({
   onDownloadVideo,
   onToggleSpeakScript,
   onCopyScript,
+  gincanaMode,
+  mysteryRevealed,
+  beforeAfterRatio,
+  paradeTrophyAwarded,
+  onChangeGincanaMode,
+  onRevealMystery,
+  onHideMystery,
+  onChangeBeforeAfter,
+  onAwardParadeTrophy,
+  onRaffleApply,
+  onNextScene,
+  onCheerBattle,
 }) => {
   const [copied, setCopied] = useState(false);
   const [scriptOpen, setScriptOpen] = useState(true);
@@ -130,6 +162,9 @@ export const VideoPlayerStage: React.FC<VideoPlayerStageProps> = ({
     HAIR_STYLES.find((s) => s.id === config.style) || HAIR_STYLES[0];
   const scenarioInfo =
     SCENARIOS.find((s) => s.id === config.scenario) || SCENARIOS[0];
+  const effectInfo =
+    HAIR_EFFECTS.find((e) => e.id === (config.effect || 'none')) ||
+    HAIR_EFFECTS[0];
 
   const handleCopy = () => {
     onCopyScript();
@@ -345,6 +380,25 @@ export const VideoPlayerStage: React.FC<VideoPlayerStageProps> = ({
         </p>
       </div>
 
+      {/* Modos de Gincana Segura */}
+      <GincanaPanel
+        mode={gincanaMode}
+        config={config}
+        scenes={scenes}
+        activeSceneIndex={activeSceneIndex}
+        mysteryRevealed={mysteryRevealed}
+        beforeAfterRatio={beforeAfterRatio}
+        paradeTrophyAwarded={paradeTrophyAwarded}
+        onChangeMode={onChangeGincanaMode}
+        onRevealMystery={onRevealMystery}
+        onHideMystery={onHideMystery}
+        onChangeBeforeAfter={onChangeBeforeAfter}
+        onAwardParadeTrophy={onAwardParadeTrophy}
+        onRaffleApply={onRaffleApply}
+        onNextScene={onNextScene}
+        onCheerBattle={onCheerBattle}
+      />
+
       {/* Multi-scene Storyboard (1 to 30 scenes) */}
       <SceneStoryboard
         scenes={scenes}
@@ -370,6 +424,12 @@ export const VideoPlayerStage: React.FC<VideoPlayerStageProps> = ({
             <span>Penteado {styleInfo.name}</span>
             <span aria-hidden="true">·</span>
             <span>Cenário {scenarioInfo.name}</span>
+            {effectInfo.id !== 'none' && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="text-[#7C3AED]">Efeito {effectInfo.name}</span>
+              </>
+            )}
             {config.facialHair !== 'none' && (
               <>
                 <span aria-hidden="true">·</span>
